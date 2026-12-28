@@ -319,3 +319,5 @@ footer{padding:10svh 4vw 6svh;background:linear-gradient(180deg,transparent,rgba
   .spec{padding:28px 22px}
   .card img{height:240px}
 }
+
+.logoBtn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}

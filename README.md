@@ -39,6 +39,7 @@ Dev mode: `npm start` in one terminal, `npm run dev` in another.
 ## Environment (Vercel → Settings → Environment Variables)
 See `.env.example`. Before a real launch set:
 - `DATABASE_URL` — Postgres connection string (persistent orders/products)
+- `ADMIN_USERNAME` — admin username you choose
 - `ADMIN_PASSWORD` — strong password you choose (no default; admin login is disabled until set)
 - `AUTH_SECRET` — long random string
 

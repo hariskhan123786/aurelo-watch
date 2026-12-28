@@ -269,11 +269,10 @@ export default function App(){
       <div className="bar"><i style={{width:(preDone?100:pre)+'%'}}/></div><div className="b">Aurelo</div></div>}
     <div id="prog" ref={progRef}/>
     <nav className={scrolled?'scrolled':''}>
-      <a className="logo" href="#">AURELO</a>
+      <button className="logo logoBtn" type="button" onClick={()=>setAdminOpen(true)} aria-label="AURELO">AURELO</button>
       <div className="navlinks">
         <a href="#collection">Collection</a><a href="#craft">Craft</a>
         <a href="#services">Services</a><a href="#faq">FAQ</a>
-        <button className="adminLink" type="button" onClick={()=>setAdminOpen(true)}>Admin</button>
       </div>
       <div className="navRight">
         <button className="cta" onClick={()=>scrollToId('book')}>Private viewing</button>
@@ -383,8 +382,7 @@ export default function App(){
     <footer>
       <div className="giant">AURELO</div>
       <div className="flinks"><a href="#collection">Collection</a><a href="#craft">Craft</a>
-        <a href="#services">Services</a><a href="#book">Private viewing</a>
-        <button className="adminLink" type="button" onClick={()=>setAdminOpen(true)}>Admin panel</button></div>
+        <a href="#services">Services</a><a href="#book">Private viewing</a></div>
       <p>React + backend edition · Orders &amp; bookings save to the database via the API.<br/>
       Template by CodeWithHaris · Photography is illustrative stock.</p>
     </footer>
