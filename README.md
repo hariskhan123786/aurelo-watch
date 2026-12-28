@@ -1,5 +1,7 @@
 # AURELO — Luxury Watch Brand (React + Backend)
 
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white) ![JavaScript](https://img.shields.io/badge/JavaScript-ES2022-F7DF1E?logo=javascript&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-API-339933?logo=node.js&logoColor=white) ![GSAP](https://img.shields.io/badge/GSAP-ScrollTrigger-88CE02?logo=greensock&logoColor=black)
+
 Scroll-driven luxury watch experience: 96-frame rotation sequence, 192-frame
 exploded view, gold-dust particles, GSAP ScrollTrigger pinning (native wheel
 scroll, so laptop trackpads/mice scrub the frames correctly).
