@@ -351,7 +351,6 @@ html{scrollbar-color:#8a6f3c #070605}
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 <script>
 /* ================================================================
    FRAME-SEQUENCE CONFIG — frames yahan drop karne hain
@@ -459,14 +458,13 @@ if('IntersectionObserver' in window){
 addEventListener('scroll',()=>{const h=document.documentElement;
   const max=h.scrollHeight-innerHeight;
   $('#prog').style.width=(max>0?(scrollY/max*100):0)+'%';},{passive:true});
-if(window.gsap&&window.ScrollTrigger&&!reduced){
+/* Scroll-driven frames must work with a laptop wheel/trackpad too:
+   native scrolling only (no Lenis smooth-wheel hijack, which could leave
+   the pinned hero static on desktop), and the scrub runs even when the
+   OS reports reduced motion because it is directly user-controlled. */
+if(window.gsap&&window.ScrollTrigger){
   gsap.registerPlugin(ScrollTrigger);
-  if(window.Lenis){
-    const lenis=new Lenis({duration:1.1,smoothWheel:true,smoothTouch:false});
-    lenis.on('scroll',ScrollTrigger.update);
-    gsap.ticker.add(t=>lenis.raf(t*1000));
-    gsap.ticker.lagSmoothing(0);
-  }
+  ScrollTrigger.config({ignoreMobileResize:true});
   const state={p:0};
   const tl=gsap.timeline({scrollTrigger:{trigger:'#hero',start:'top top',end:'+=350%',scrub:1,pin:true,anticipatePin:1,
     }});
@@ -643,7 +641,7 @@ function polishSteps(sectionSel,stepSel){
  if(!sec.querySelector('.steprail'))sec.insertAdjacentHTML('beforeend','<div class="steprail"><span>01</span><div class="track"><i class="fill"></i></div><i class="dot on"></i><i class="dot"></i><i class="dot"></i><span>03</span></div>');
 }
 polishSteps('#hero','[data-step]');polishSteps('#explode','[data-xstep]');
-if(window.gsap&&window.ScrollTrigger&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+if(window.gsap&&window.ScrollTrigger){
  [['#hero','+=350%'],['#explode','+=420%']].forEach(([sel,end])=>{
   ScrollTrigger.create({trigger:sel,start:'top top',end,scrub:1,onUpdate:st=>{
    const sec=$(sel),fill=sec.querySelector('.steprail .fill'),dots=sec.querySelectorAll('.steprail .dot');
