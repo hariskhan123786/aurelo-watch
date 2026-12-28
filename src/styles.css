@@ -1,6 +1,6 @@
 
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--ac:#c9a45c;--bg:#070605;--ink:#f4f1ea;--mut:#9a958c;--line:rgba(244,241,234,.14)}
+:root{--ac:#dcb96e;--bg:#040302;--ink:#fffdf7;--mut:#c2bcae;--line:rgba(244,241,234,.14)}
 html,body{overflow-x:clip}
 body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 ::selection{background:var(--ac);color:#000}
@@ -21,7 +21,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;justify-content:
 #hero,#explode{position:relative;height:100svh;overflow:hidden;background:radial-gradient(90% 70% at 50% 38%,rgba(201,164,92,.14),transparent 60%),var(--bg)}
 #explode{background:radial-gradient(90% 70% at 50% 40%,rgba(201,164,92,.18),transparent 62%),#050403}
 #seq,#seq2{position:absolute;inset:0;width:100%;height:100%;z-index:3}
-#hero .vig,#explode .vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(78% 68% at 50% 45%,transparent 42%,rgba(0,0,0,.8) 100%)}
+#hero .vig,#explode .vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(78% 68% at 50% 45%,transparent 42%,rgba(0,0,0,.92) 100%)}
 .h-type{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 4vw}
 .h-back{z-index:2}
 .h-back .l1,.h-back .l3{font-size:clamp(72px,17vw,280px);font-weight:800;letter-spacing:-.035em;line-height:.86;text-transform:uppercase;white-space:nowrap}
@@ -188,13 +188,13 @@ html{scrollbar-color:#8a6f3c #070605}
 
 /* photo polish v4 — richer grade, soft gold vignette, fade-in, no layout shift */
 .imgw{position:relative;background:linear-gradient(135deg,#1a150d,#0a0806 60%,#171208);isolation:isolate}
-.imgw img{filter:saturate(1.1) contrast(1.07) brightness(.99);opacity:0;transition:opacity .9s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
+.imgw img{filter:saturate(1.22) contrast(1.2) brightness(1.02);opacity:0;transition:opacity .9s ease,transform 1.1s cubic-bezier(.22,1,.36,1)}
 .imgw img.ld{opacity:1}
 .imgw:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(255,214,140,.07),transparent 32%,transparent 68%,rgba(0,0,0,.38)),radial-gradient(90% 90% at 50% 45%,transparent 62%,rgba(0,0,0,.34));mix-blend-mode:normal}
 .hcard .imgw,.card .imgw,.split .imgw{border:1px solid rgba(201,164,92,.22);box-shadow:0 34px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,224,163,.14)}
 .hcard figcaption span:first-child{color:var(--ink);font-weight:600}
 .card .imgw{aspect-ratio:4/3}.card img{height:100%}
-.modal .pimg img{filter:saturate(1.1) contrast(1.07)}
+.modal .pimg img{filter:saturate(1.22) contrast(1.2) brightness(1.02)}
 @media(prefers-reduced-motion:reduce){.imgw img{transition:none;opacity:1}}
 
 

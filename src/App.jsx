@@ -85,7 +85,7 @@ function useSequence(canvasRef, cfg, onProgress) {
       const cw=canvas.width,ch=canvas.height,iw=img.naturalWidth,ih=img.naturalHeight;
       if(!iw||!ih)return; const sc=Math.max(cw/iw,ch/ih)*scale,w=iw*sc,h=ih*sc;
       ctx.clearRect(0,0,cw,ch);
-      try{ctx.filter='contrast(1.06) saturate(1.1) brightness(1.02)';}catch{}
+      try{ctx.filter='contrast(1.18) saturate(1.2) brightness(1.04)';}catch{}
       ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
       try{ctx.filter='none';}catch{}
     }
