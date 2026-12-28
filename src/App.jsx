@@ -405,7 +405,7 @@ export default function App(){
       onClick={()=>scrollTo({top:0,behavior:'smooth'})}>↑</button>
     <a className="wa" aria-label="Chat on WhatsApp (placeholder number — replace before launch)"
       title="Placeholder number — replace before launch"
-      href="https://wa.me/923000000000?text=Hello%20AURELO%2C%20I%20would%20like%20to%20book%20a%20private%20viewing."
+      href="https://wa.me/923188353770?text=Hello%20AURELO%2C%20I%20would%20like%20to%20book%20a%20private%20viewing."
       target="_blank" rel="noopener">WhatsApp</a>
   </>;
 }
@@ -556,7 +556,7 @@ function CartDrawer({open,cart,setCart,onClose,toast}){
         ...form,items:cart.map(i=>({id:i.id,qty:i.qty}))})});
       setOrder(d.order);setCart([]);toast('Order confirmed — '+d.order.ref);
     }catch(ex){setErr(ex.message);}finally{setBusy(false);}};
-  const wa=order&&('https://wa.me/923000000000?text='+encodeURIComponent(
+  const wa=order&&('https://wa.me/923188353770?text='+encodeURIComponent(
     `Hello AURELO, I placed order ${order.ref}: ${order.items.map(i=>i.name+' x'+i.qty).join(', ')}. Total ${money(order.total)}. Name: ${order.name}, City: ${order.city}.`));
   return <>
     <div className={'scrim'+(open?' open':'')} onClick={onClose}/>

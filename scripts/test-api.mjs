@@ -18,7 +18,7 @@ r=await call('POST','/api/bookings',{name:'Test User',phone:'+923001234567',serv
 assert(r.code===201,'booking created');
 r=await call('GET','/api/orders');assert(r.code===401,'admin required');
 r=await call('POST','/api/admin/login',{username:'admin',password:'wrong'});assert(r.code===401,'bad login rejected');
-r=await call('POST','/api/admin/login',{username:'admin',password:'aurelo'});assert(r.code===200&&r.data.token,'admin login');
+r=await call('POST','/api/admin/login',{username:'admin',password:process.env.ADMIN_PASSWORD||'testpass123'});assert(r.code===200&&r.data.token,'admin login');
 const auth={authorization:'Bearer '+r.data.token};
 r=await call('GET','/api/orders',null,auth);assert(r.data.orders.length===1,'admin sees order');
 r=await call('PATCH','/api/orders/'+ref,{status:'Confirmed'},auth);assert(r.code===200,'status update');

@@ -39,12 +39,12 @@ Dev mode: `npm start` in one terminal, `npm run dev` in another.
 ## Environment (Vercel → Settings → Environment Variables)
 See `.env.example`. Before a real launch set:
 - `DATABASE_URL` — Postgres connection string (persistent orders/products)
-- `ADMIN_PASSWORD` — demo default is `aurelo`; change it
+- `ADMIN_PASSWORD` — strong password you choose (no default; admin login is disabled until set)
 - `AUTH_SECRET` — long random string
 
 ## Launch checklist
-- [ ] Replace WhatsApp placeholder `923000000000` (search the codebase)
-- [ ] Set the env vars above; redeploy
+- [x] WhatsApp number set (booking + order handoff)
+- [ ] Set `DATABASE_URL` for permanent orders; `ADMIN_PASSWORD`/`AUTH_SECRET` are set on Vercel
 - [ ] Replace illustrative stock photos/prices with real products (Admin panel)
 - [ ] Connect a payment gateway for card payments (COD/bank work as-is)
 

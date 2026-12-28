@@ -2,10 +2,10 @@ import crypto from 'node:crypto';
 import {db, SERVICES, parseItems} from './_lib/db.js';
 
 const ADMIN_USER = process.env.ADMIN_USERNAME || 'admin';
-// Demo default only so the template works out of the box.
-// Set ADMIN_PASSWORD + AUTH_SECRET in Vercel env before a real launch.
-const ADMIN_PASS = process.env.ADMIN_PASSWORD || 'aurelo';
-const SECRET = process.env.AUTH_SECRET || 'aurelo-dev-secret-change-me';
+// No default credentials: admin login stays disabled until
+// ADMIN_PASSWORD + AUTH_SECRET are set in the server environment.
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || '';
+const SECRET = process.env.AUTH_SECRET || '';
 
 const hits = new Map();
 function rateLimit(req){
@@ -23,6 +23,7 @@ function sign(payload){
   return body+'.'+sig;
 }
 function isAdmin(req){
+  if(!SECRET)return false;
   const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
   const [body,sig]=token.split('.'); if(!body||!sig)return false;
   const expect=crypto.createHmac('sha256',SECRET).update(body).digest('base64url');
@@ -51,10 +52,11 @@ export default async function handler(req,res){
     if(path==='/services'&&method==='GET')return send(res,200,{services:SERVICES});
 
     if(path==='/products'&&method==='GET'){
-      const rows=await query('SELECT * FROM products ORDER BY sort_order ASC, created_at ASC, name ASC');
+      const rows=await query('SELECT * FROM aurelo_products ORDER BY sort_order ASC, created_at ASC, name ASC');
       return send(res,200,{products:rows.map(r=>({...r,desc:r.description}))});
     }
     if(path==='/admin/login'&&method==='POST'){
+      if(!ADMIN_PASS||!SECRET)return send(res,503,{error:'Admin login is not configured yet.'});
       const b=await bodyJson(req);
       const okUser=clean(b.username,80)===ADMIN_USER;
       const a=Buffer.from(clean(b.password,200)),c=Buffer.from(ADMIN_PASS);
@@ -76,7 +78,7 @@ export default async function handler(req,res){
       const items=[];let total=0;
       for(const it of b.items){
         const qty=Math.max(1,Math.min(10,parseInt(it.qty)||1));
-        const rows=await query('SELECT * FROM products WHERE id=?',[clean(it.id,80)]);
+        const rows=await query('SELECT * FROM aurelo_products WHERE id=?',[clean(it.id,80)]);
         if(!rows.length)return send(res,400,{error:'A watch in your order is no longer available.'});
         const p=rows[0];
         if(Number(p.stock)<qty)return send(res,409,{error:`Only ${p.stock} left of ${p.name}.`});
@@ -84,9 +86,9 @@ export default async function handler(req,res){
         total+=Number(p.price)*qty;
       }
       const ref=refGen('ORD');
-      await query('INSERT INTO orders(ref,items,total,name,phone,city,address,pay,status) VALUES(?,?,?,?,?,?,?,?,?)',
+      await query('INSERT INTO aurelo_orders(ref,items,total,name,phone,city,address,pay,status) VALUES(?,?,?,?,?,?,?,?,?)',
         [ref,JSON.stringify(items),total,name,phone,city,address,pay,'New']);
-      for(const it of items)await query('UPDATE products SET stock=stock-? WHERE id=?',[it.qty,it.id]);
+      for(const it of items)await query('UPDATE aurelo_products SET stock=stock-? WHERE id=?',[it.qty,it.id]);
       return send(res,201,{order:{ref,items,total,name,phone,city,address,pay,status:'New'}});
     }
 
@@ -101,14 +103,14 @@ export default async function handler(req,res){
       if(!time)return send(res,400,{error:'Please select a preferred time.'});
       let product=null;const qty=Math.max(1,Math.min(10,parseInt(b.quantity)||1));
       if(b.productId){
-        const rows=await query('SELECT * FROM products WHERE id=?',[clean(b.productId,80)]);
+        const rows=await query('SELECT * FROM aurelo_products WHERE id=?',[clean(b.productId,80)]);
         if(rows.length)product=rows[0];
       }
       const ref=refGen('BK');
       const booking={ref,name,phone,service:service.name+(service.price?` — $${service.price}`:''),
         productId:product?.id||'',product:product?.name||'General private viewing',
         price:product?Number(product.price):0,quantity:qty,date,time,status:'New'};
-      await query('INSERT INTO bookings(ref,name,phone,service,product_id,product,price,quantity,date,time,status) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+      await query('INSERT INTO aurelo_bookings(ref,name,phone,service,product_id,product,price,quantity,date,time,status) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
         [ref,name,phone,booking.service,booking.productId,booking.product,booking.price,qty,date,time,'New']);
       return send(res,201,{booking});
     }
@@ -118,17 +120,17 @@ export default async function handler(req,res){
 
     if(path==='/admin/stats'&&method==='GET'){
       const [o,b,p]=await Promise.all([
-        query('SELECT COUNT(*) AS c, COALESCE(SUM(total),0) AS v FROM orders'),
-        query('SELECT COUNT(*) AS c FROM bookings'),
-        query('SELECT COUNT(*) AS c FROM products')]);
+        query('SELECT COUNT(*) AS c, COALESCE(SUM(total),0) AS v FROM aurelo_orders'),
+        query('SELECT COUNT(*) AS c FROM aurelo_bookings'),
+        query('SELECT COUNT(*) AS c FROM aurelo_products')]);
       return send(res,200,{orders:Number(o[0].c),revenue:Number(o[0].v),bookings:Number(b[0].c),products:Number(p[0].c),database:kind});
     }
     if(path==='/orders'&&method==='GET'){
-      const rows=await query('SELECT * FROM orders ORDER BY created_at DESC');
+      const rows=await query('SELECT * FROM aurelo_orders ORDER BY created_at DESC');
       return send(res,200,{orders:rows.map(r=>({...r,items:parseItems(r.items)}))});
     }
     if(path==='/bookings'&&method==='GET'){
-      const rows=await query('SELECT * FROM bookings ORDER BY created_at DESC');
+      const rows=await query('SELECT * FROM aurelo_bookings ORDER BY created_at DESC');
       return send(res,200,{bookings:rows.map(r=>({...r,productId:r.product_id}))});
     }
     const orderMatch=path.match(/^\/orders\/([\w-]+)$/);
@@ -136,30 +138,30 @@ export default async function handler(req,res){
       const b=await bodyJson(req);
       const status=['New','Confirmed','Shipped','Delivered','Cancelled'].includes(b.status)?b.status:null;
       if(!status)return send(res,400,{error:'Invalid status.'});
-      const rows=await query('SELECT * FROM orders WHERE ref=?',[orderMatch[1]]);
+      const rows=await query('SELECT * FROM aurelo_orders WHERE ref=?',[orderMatch[1]]);
       if(!rows.length)return send(res,404,{error:'Order not found.'});
       if(status==='Cancelled'&&rows[0].status!=='Cancelled')
-        for(const it of parseItems(rows[0].items))await query('UPDATE products SET stock=stock+? WHERE id=?',[it.qty,it.id]);
-      await query('UPDATE orders SET status=? WHERE ref=?',[status,orderMatch[1]]);
+        for(const it of parseItems(rows[0].items))await query('UPDATE aurelo_products SET stock=stock+? WHERE id=?',[it.qty,it.id]);
+      await query('UPDATE aurelo_orders SET status=? WHERE ref=?',[status,orderMatch[1]]);
       return send(res,200,{ok:true,status});
     }
-    if(orderMatch&&method==='DELETE'){await query('DELETE FROM orders WHERE ref=?',[orderMatch[1]]);return send(res,200,{ok:true});}
+    if(orderMatch&&method==='DELETE'){await query('DELETE FROM aurelo_orders WHERE ref=?',[orderMatch[1]]);return send(res,200,{ok:true});}
     const bookingMatch=path.match(/^\/bookings\/([\w-]+)$/);
     if(bookingMatch&&method==='PATCH'){
       const b=await bodyJson(req);
       const status=['New','Confirmed','Completed','Cancelled'].includes(b.status)?b.status:null;
       if(!status)return send(res,400,{error:'Invalid status.'});
-      await query('UPDATE bookings SET status=? WHERE ref=?',[status,bookingMatch[1]]);
+      await query('UPDATE aurelo_bookings SET status=? WHERE ref=?',[status,bookingMatch[1]]);
       return send(res,200,{ok:true,status});
     }
-    if(bookingMatch&&method==='DELETE'){await query('DELETE FROM bookings WHERE ref=?',[bookingMatch[1]]);return send(res,200,{ok:true});}
+    if(bookingMatch&&method==='DELETE'){await query('DELETE FROM aurelo_bookings WHERE ref=?',[bookingMatch[1]]);return send(res,200,{ok:true});}
 
     if(path==='/products'&&method==='POST'){
       const b=await bodyJson(req);
       const name=clean(b.name,120),price=parseInt(b.price);
       if(name.length<2||!(price>0))return send(res,400,{error:'A name and valid price are required.'});
       const id=clean(b.id,80)||('p-'+crypto.randomBytes(3).toString('hex'));
-      await query('INSERT INTO products(id,name,description,price,ref,specs,img,stock) VALUES(?,?,?,?,?,?,?,?)',
+      await query('INSERT INTO aurelo_products(id,name,description,price,ref,specs,img,stock) VALUES(?,?,?,?,?,?,?,?)',
         [id,name,clean(b.desc,200),price,clean(b.ref,80)||'Ref. AURELO',clean(b.specs,400),clean(b.img,500),Math.max(0,parseInt(b.stock)||10)]);
       return send(res,201,{ok:true,id});
     }
@@ -168,11 +170,11 @@ export default async function handler(req,res){
       const b=await bodyJson(req);
       const name=clean(b.name,120),price=parseInt(b.price);
       if(name.length<2||!(price>0))return send(res,400,{error:'A name and valid price are required.'});
-      await query('UPDATE products SET name=?,description=?,price=?,ref=?,specs=?,img=?,stock=? WHERE id=?',
+      await query('UPDATE aurelo_products SET name=?,description=?,price=?,ref=?,specs=?,img=?,stock=? WHERE id=?',
         [name,clean(b.desc,200),price,clean(b.ref,80),clean(b.specs,400),clean(b.img,500),Math.max(0,parseInt(b.stock)||0),prodMatch[1]]);
       return send(res,200,{ok:true});
     }
-    if(prodMatch&&method==='DELETE'){await query('DELETE FROM products WHERE id=?',[prodMatch[1]]);return send(res,200,{ok:true});}
+    if(prodMatch&&method==='DELETE'){await query('DELETE FROM aurelo_products WHERE id=?',[prodMatch[1]]);return send(res,200,{ok:true});}
 
     return send(res,404,{error:'Not found.'});
   }catch(err){

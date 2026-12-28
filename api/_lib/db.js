@@ -45,13 +45,13 @@ async function init(){
 async function migrate(query,kind){
   const json = kind==='postgres'?'JSONB':'TEXT';
   const ts = kind==='postgres'?'TIMESTAMPTZ DEFAULT now()':'TEXT DEFAULT (datetime(\'now\'))';
-  await query(`CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY,name TEXT NOT NULL,description TEXT,price INTEGER NOT NULL,ref TEXT,specs TEXT,img TEXT,stock INTEGER DEFAULT 10,sort_order INTEGER DEFAULT 99,created_at ${ts})`);
-  await query(`CREATE TABLE IF NOT EXISTS orders(ref TEXT PRIMARY KEY,items ${json} NOT NULL,total INTEGER NOT NULL,name TEXT NOT NULL,phone TEXT NOT NULL,city TEXT NOT NULL,address TEXT NOT NULL,pay TEXT NOT NULL,status TEXT DEFAULT 'New',created_at ${ts})`);
-  await query(`CREATE TABLE IF NOT EXISTS bookings(ref TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL,service TEXT NOT NULL,product_id TEXT,product TEXT,price INTEGER DEFAULT 0,quantity INTEGER DEFAULT 1,date TEXT NOT NULL,time TEXT NOT NULL,status TEXT DEFAULT 'New',created_at ${ts})`);
-  const rows = await query('SELECT COUNT(*) AS c FROM products');
+  await query(`CREATE TABLE IF NOT EXISTS aurelo_products(id TEXT PRIMARY KEY,name TEXT NOT NULL,description TEXT,price INTEGER NOT NULL,ref TEXT,specs TEXT,img TEXT,stock INTEGER DEFAULT 10,sort_order INTEGER DEFAULT 99,created_at ${ts})`);
+  await query(`CREATE TABLE IF NOT EXISTS aurelo_orders(ref TEXT PRIMARY KEY,items ${json} NOT NULL,total INTEGER NOT NULL,name TEXT NOT NULL,phone TEXT NOT NULL,city TEXT NOT NULL,address TEXT NOT NULL,pay TEXT NOT NULL,status TEXT DEFAULT 'New',created_at ${ts})`);
+  await query(`CREATE TABLE IF NOT EXISTS aurelo_bookings(ref TEXT PRIMARY KEY,name TEXT NOT NULL,phone TEXT NOT NULL,service TEXT NOT NULL,product_id TEXT,product TEXT,price INTEGER DEFAULT 0,quantity INTEGER DEFAULT 1,date TEXT NOT NULL,time TEXT NOT NULL,status TEXT DEFAULT 'New',created_at ${ts})`);
+  const rows = await query('SELECT COUNT(*) AS c FROM aurelo_products');
   if(Number(rows[0].c)===0){
     let so=0;for(const p of SEED_PRODUCTS)
-      await query('INSERT INTO products(id,name,description,price,ref,specs,img,stock,sort_order) VALUES(?,?,?,?,?,?,?,?,?)',
+      await query('INSERT INTO aurelo_products(id,name,description,price,ref,specs,img,stock,sort_order) VALUES(?,?,?,?,?,?,?,?,?)',
         [p.id,p.name,p.desc,p.price,p.ref,p.specs,p.img,p.stock,++so]);
   }
 }
