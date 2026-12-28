@@ -43,9 +43,9 @@ function GoldDust({local}) {
       const dpr = Math.min(devicePixelRatio||1,1.5);
       W = cv.clientWidth||innerWidth; H = cv.clientHeight||innerHeight;
       cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-      const n = Math.round(Math.min(130,Math.max(44,W*H/16000)));
-      parts = Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.9+Math.random()*2.7,
-        vy:-(6+Math.random()*18),vx:(Math.random()-.5)*7,ph:Math.random()*Math.PI*2,tw:.6+Math.random()*1.6,a:.35+Math.random()*.6}));
+      const n = Math.round(Math.min(46,Math.max(18,W*H/42000)));
+      parts = Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.5,
+        vy:-(6+Math.random()*18),vx:(Math.random()-.5)*7,ph:Math.random()*Math.PI*2,tw:.6+Math.random()*1.6,a:.14+Math.random()*.3}));
     };
     const draw = t => {
       const dt = Math.min(.05,last?(t-last)/1000:.016); last = t;
@@ -54,7 +54,7 @@ function GoldDust({local}) {
         for (const p of parts) {
           if (!reduced) { p.y+=p.vy*dt; p.x+=p.vx*dt+Math.sin(t/1600+p.ph)*.12;
             if (p.y<-14){p.y=H+14;p.x=Math.random()*W} if (p.x<-14)p.x=W+14; if (p.x>W+14)p.x=-14; }
-          const tw = reduced?.7:.45+.55*(.5+.5*Math.sin(t/1000*p.tw+p.ph)), s = p.r*9;
+          const tw = reduced?.6:.35+.65*(.5+.5*Math.sin(t/1000*p.tw+p.ph)), s = p.r*7;
           ctx.globalAlpha = p.a*tw; ctx.drawImage(sprite,p.x-s/2,p.y-s/2,s,s);
         }
         ctx.globalAlpha = 1;
@@ -83,10 +83,20 @@ function useSequence(canvasRef, cfg, onProgress) {
     S.poster.onload = () => draw(S.curP,true);
     function cover(img,scale){
       const cw=canvas.width,ch=canvas.height,iw=img.naturalWidth,ih=img.naturalHeight;
-      if(!iw||!ih)return; const sc=Math.max(cw/iw,ch/ih)*scale,w=iw*sc,h=ih*sc;
-      ctx.clearRect(0,0,cw,ch);
-      try{ctx.filter='contrast(1.18) saturate(1.2) brightness(1.04)';}catch{}
-      ctx.drawImage(img,(cw-w)/2,(ch-h)/2,w,h);
+      if(!iw||!ih)return;
+      const ar=cw/ch;
+      // Landscape: fill screen. Portrait (mobile): fit by width so the whole
+      // watch is visible at a sane size instead of a giant cropped dial.
+      let sc;
+      if(ar>=1.15) sc=Math.max(cw/iw,ch/ih)*scale;
+      else if(ar>=0.8) sc=(cw/iw)*1.55*scale;
+      else sc=(cw/iw)*1.72*scale;
+      const w=iw*sc,h=ih*sc;
+      ctx.fillStyle='#030202';ctx.fillRect(0,0,cw,ch);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      try{ctx.filter='contrast(1.14) saturate(1.16) brightness(1.03)';}catch{}
+      const cy=ar>=1.15?0.5:0.40; // lift watch above headline/buttons on mobile
+      ctx.drawImage(img,(cw-w)/2,ch*cy-h/2,w,h);
       try{ctx.filter='none';}catch{}
     }
     function nearest(idx){
@@ -106,7 +116,7 @@ function useSequence(canvasRef, cfg, onProgress) {
       } else if(S.poster?.complete&&S.poster.naturalWidth) cover(S.poster,1.08+p*0.22);
     }
     S.draw = draw;
-    const size=()=>{const dpr=Math.min(devicePixelRatio||1,mobile?1.5:2);
+    const size=()=>{const dpr=Math.min(devicePixelRatio||1,2);
       canvas.width=canvas.clientWidth*dpr;canvas.height=canvas.clientHeight*dpr;S.last=-1;draw(S.curP,true);};
     size(); addEventListener('resize',size);
     let cancelled=false;
@@ -257,7 +267,7 @@ export default function App(){
     <a className="skip" href="#collection">Skip to collection</a>
     {!preGone&&<div id="pre" className={preDone?'done':''}><div className="n">{preDone?100:pre}</div>
       <div className="bar"><i style={{width:(preDone?100:pre)+'%'}}/></div><div className="b">Aurelo</div></div>}
-    <div id="prog" ref={progRef}/><GoldDust/>
+    <div id="prog" ref={progRef}/>
     <nav className={scrolled?'scrolled':''}>
       <a className="logo" href="#">AURELO</a>
       <div className="navlinks">
