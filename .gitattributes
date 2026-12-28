@@ -1,0 +1,7 @@
+# Language stats: this is a React (JSX) + Node app.
+# The legacy single-file HTML version is kept for reference only,
+# so exclude it from GitHub language statistics.
+docs/** linguist-documentation
+*.jsx linguist-language=JavaScript
+frames/** linguist-generated
+frames2/** linguist-generated
